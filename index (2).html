@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#050505">
+<meta name="robots" content="noindex">
+<title>F.E.A.C · Terminal</title>
+<style>
+  :root{
+    --bg:#050505; --painel:#0a0a0a; --linha:#1f1f1f; --linha2:#333333;
+    --texto:#ffffff; --frio:#888888; --alerta:#ff6b6b;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  html,body{background:var(--bg);color:var(--texto);font-family:var(--mono);font-size:14px;line-height:1.5;min-height:100%}
+  button,input,select{font:inherit;color:inherit}
+  input[type=text],input[type=password],textarea{
+    width:100%;background:var(--bg);border:1px solid var(--linha2);border-radius:2px;
+    padding:10px 12px;font-size:16px;outline:none
+  }
+  textarea{color:inherit;font-family:inherit;line-height:1.5;min-height:90px;resize:vertical;display:block}
+  input:focus,textarea:focus{border-color:var(--texto)}
+  input::placeholder,textarea::placeholder{color:#555}
+  button{
+    background:transparent;border:1px solid var(--linha2);border-radius:2px;padding:9px 14px;
+    cursor:pointer;text-transform:uppercase;letter-spacing:.12em;font-size:12px
+  }
+  button:hover{border-color:var(--texto)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px solid var(--texto);outline-offset:2px}
+  button:disabled{opacity:.4;cursor:wait}
+  button.primario{background:var(--texto);border-color:var(--texto);color:#000;font-weight:700}
+  button.primario:hover{background:#d8d8d8}
+  button.mini{padding:5px 9px;font-size:10px}
+  button.perigo:hover{border-color:var(--alerta);color:var(--alerta)}
+  label.rotulo,.rotulo{display:block;color:var(--frio);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+  .campo{margin-bottom:12px}
+  .frio{color:var(--frio)}
+
+  /* ---------- Marca ---------- */
+  .logo{display:flex;align-items:center;justify-content:center;flex:none}
+  .logo img{width:100%;height:100%;object-fit:contain}
+  .logo.falhou{border:1px dashed var(--linha2);color:var(--frio);font-size:10px;letter-spacing:.1em}
+  .marca{font-weight:700;letter-spacing:.35em;text-transform:uppercase;line-height:1.2}
+
+  /* ---------- Login ---------- */
+  #tela-login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .caixa-login{width:100%;max-width:400px;background:var(--painel);border:1px solid var(--linha);padding:28px 22px}
+  .caixa-login header{text-align:center;margin-bottom:22px}
+  .caixa-login .logo{width:92px;height:92px;margin:0 auto 14px}
+  .caixa-login .marca{font-size:30px;padding-left:.35em}
+  .subtitulo{color:var(--frio);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-top:4px}
+  .cargos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .cargos button{letter-spacing:.06em;line-height:1.4;color:var(--frio)}
+  .cargos button[aria-pressed=true]{border-color:var(--texto);color:var(--texto);background:#141414}
+  #erro-login{color:var(--alerta);font-size:12px;min-height:18px;margin:4px 0 8px;text-align:center}
+  #form-login .primario{width:100%;padding:12px}
+
+  /* ---------- App ---------- */
+  #tela-app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  .topo{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--linha);background:var(--painel)}
+  .topo .logo{width:36px;height:36px}
+  .topo .marca{font-size:18px}
+  .quem{font-size:11px;color:var(--frio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topo-meio{flex:1;min-width:0}
+  .ponto{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:5px}
+  .ponto.on{background:var(--texto);box-shadow:0 0 6px #fff8}
+  .painel{background:var(--painel);border:1px solid var(--linha);padding:14px}
+  .painel h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--frio);font-weight:400;border-bottom:1px solid var(--linha);padding-bottom:8px;margin-bottom:12px}
+  .linha-flex{display:flex;gap:8px}
+  .linha-flex input{flex:1;min-width:0}
+  .largo{width:100%}
+
+  .online-item{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--linha);word-break:break-word}
+  .online-item:last-child{border:0}
+  .etiqueta{font-size:9px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--linha2);padding:1px 5px;color:var(--frio);align-self:center;white-space:nowrap}
+  .etiqueta.mestre{color:#000;background:var(--texto);border-color:var(--texto)}
+
+  .alvos{display:flex;flex-wrap:wrap;gap:6px}
+  .alvos button{text-transform:none;letter-spacing:0;font-size:13px;padding:6px 10px;color:var(--frio);word-break:break-word}
+  .alvos button[aria-pressed=true]{color:#000;background:var(--texto);border-color:var(--texto)}
+
+  .check{display:flex;align-items:center;gap:8px;margin:10px 0;cursor:pointer;font-size:13px}
+  .check input{width:17px;height:17px;accent-color:#fff;flex:none}
+
+  .pedido{border:1px solid var(--linha2);padding:12px;margin-bottom:10px;word-break:break-word}
+  .pedido:last-child{margin-bottom:0}
+  .pedido.destaque{border-color:var(--texto);animation:pulso 1.2s ease-out 3}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 #ffffff66}100%{box-shadow:0 0 0 10px #ffffff00}}
+  @media (prefers-reduced-motion:reduce){.pedido.destaque{animation:none}}
+  .pedido .formula{font-size:26px;font-weight:700}
+  .pedido .motivo{margin:4px 0 10px}
+  .pedido input{margin-bottom:8px}
+  .pedido .primario{width:100%;padding:13px;font-size:14px}
+  .rolavel{max-height:320px;overflow-y:auto}
+  .mensagem{border:1px solid var(--linha2);padding:10px 12px;margin-bottom:8px;word-break:break-word}
+  .mensagem:last-child{margin-bottom:0}
+  .mensagem .texto{white-space:pre-wrap;margin:2px 0 8px}
+  .mensagem.nova{border-color:var(--texto);border-left-width:4px}
+  .mensagem.lida .texto{color:var(--frio)}
+  .mensagem .pe{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+  #bloco-enviadas{margin-top:16px}
+  .vazio{color:#555;font-size:12px;text-align:center;padding:10px 0}
+
+  #resultado{border-color:var(--texto);text-align:center;word-break:break-word}
+  #resultado .total{font-size:56px;font-weight:700;line-height:1.15}
+  #resultado .detalhe{color:var(--frio);max-height:90px;overflow-y:auto}
+
+  /* ---------- Animação de rolagem ---------- */
+  #resultado .total{position:relative}
+  #resultado.rolando .total{color:var(--frio);animation:tremor .14s linear infinite}
+  #resultado.rolando .total::before{
+    content:"";position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;
+    border:1px solid #ffffff55;animation:girar .9s cubic-bezier(.3,.6,.4,1) forwards
+  }
+  #resultado.revelado .total{animation:revelar .35s ease-out}
+  @keyframes girar{to{transform:rotate(405deg)}}
+  @keyframes tremor{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+  @keyframes revelar{0%{transform:scale(1.35);text-shadow:0 0 18px #ffffffaa}100%{transform:scale(1);text-shadow:none}}
+
+  .abas{display:flex;gap:6px;margin-bottom:10px}
+  .abas button{flex:1;color:var(--frio)}
+  .abas button[aria-pressed=true]{color:var(--texto);border-color:var(--texto)}
+  .rolagem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--linha);word-break:break-word}
+  .rolagem:last-child{border:0}
+  .rolagem .cab{font-size:12px}
+  .rolagem .hora{color:var(--frio);margin-right:8px}
+  .rolagem .nome{font-weight:700}
+  .rolagem .detalhe{color:var(--frio);font-size:12px;max-height:74px;overflow-y:auto}
+  .rolagem .nota{font-size:12px;border-left:1px solid var(--linha2);padding-left:8px;margin-top:4px}
+  .rolagem .total{grid-column:2;grid-row:1 / span 6;align-self:center;font-size:30px;font-weight:700;min-width:54px;text-align:right}
+
+  #aviso{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;border:1px solid var(--texto);padding:10px 16px;font-size:12px;max-width:92vw;width:max-content;z-index:10}
+
+  body:not(.mestre) .so-mestre{display:none !important}
+  body.mestre .so-agente{display:none !important}
+  #aviso{top:calc(12px + env(safe-area-inset-top));bottom:auto;pointer-events:none}
+
+  /* ---------- Abas e vistas ---------- */
+  .navegacao{display:flex;border-bottom:1px solid var(--linha);background:var(--painel)}
+  .navegacao button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--frio);padding:12px 20px;white-space:nowrap}
+  .navegacao button[aria-pressed=true]{color:var(--texto);border-bottom-color:var(--texto)}
+  .navegacao button.novo::after{content:" •";color:var(--texto);font-size:16px}
+  .contador{display:inline-block;min-width:17px;padding:0 4px;margin-left:5px;background:var(--texto);color:#000;border-radius:9px;font-size:10px;font-weight:700;letter-spacing:0;line-height:17px;text-align:center}
+  .contador:empty{display:none}
+  .so-mobile{display:none}
+
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;padding:10px}
+  .coluna{overflow-y:auto;min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+  .coluna > *{flex:none}
+  .vista{display:none;min-height:0;min-width:0;gap:10px;grid-template-rows:minmax(0,1fr)}
+  body:is([data-aba=mesa],[data-aba=hist],[data-aba=online]) #vista-rolagens{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  body[data-aba=canais] #vista-canais{display:grid;grid-template-columns:minmax(180px,250px) minmax(0,1fr)}
+  body[data-aba=missoes] #vista-missoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  body:not(.mestre)[data-aba=missoes] #vista-missoes{grid-template-columns:minmax(0,760px);justify-content:center}
+
+  details.painel > summary{cursor:pointer;display:flex;justify-content:space-between;list-style:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--frio)}
+  details.painel > summary::-webkit-details-marker{display:none}
+  details.painel > summary::after{content:"+"}
+  details.painel[open] > summary::after{content:"−"}
+  details.painel[open] > summary{border-bottom:1px solid var(--linha);padding-bottom:8px;margin-bottom:12px}
+
+  /* ---------- Canais ---------- */
+  .canal{display:flex;align-items:center;width:100%;text-align:left;text-transform:none;letter-spacing:0;font-size:13px;border-color:transparent;padding:10px 8px;word-break:break-word}
+  .canal[aria-pressed=true]{border-color:var(--texto);background:#141414}
+  .canal .nome{flex:1;min-width:0}
+  .grupo-canais{color:var(--frio);font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin:12px 0 0}
+  #painel-conversa{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .cab-conversa{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--linha);padding-bottom:10px;word-break:break-word}
+  .cab-conversa strong{display:block}
+  .cab-conversa small{display:block;color:var(--frio);font-size:11px}
+  #conversa-msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 0}
+  .balao{flex:none;max-width:85%;align-self:flex-start;border:1px solid var(--linha2);padding:6px 10px;word-break:break-word}
+  .balao.meu{align-self:flex-end;border-color:#777;background:#141414}
+  .balao small{display:block;color:var(--frio);font-size:10px}
+  .balao div{white-space:pre-wrap}
+  #voltar{display:none}
+
+  /* ---------- Missões ---------- */
+  .missao{border:1px solid var(--linha2);padding:12px;margin-bottom:10px;word-break:break-word}
+  .missao:last-child{margin-bottom:0}
+  .missao.nova{border-color:var(--texto);border-left-width:4px}
+  .missao h3{font-size:16px;margin:6px 0}
+  .descricao{white-space:pre-wrap;margin-bottom:8px}
+  .selos{display:flex;gap:6px;flex-wrap:wrap}
+  .relatorio{white-space:pre-wrap;border-left:2px solid var(--linha2);padding-left:8px;margin:8px 0}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .acoes button{flex:1}
+  .missao textarea,.missao input{margin-top:8px;width:100%}
+  .do-agente{border-top:1px solid var(--linha);padding-top:8px;margin-top:8px}
+
+  @media (max-width:860px){
+    .so-mobile{display:block}
+    .navegacao button{flex:1;min-width:0;padding:12px 2px;letter-spacing:.03em;font-size:11px}
+    main{grid-template-columns:minmax(0,1fr)}
+    #col-online{display:none}
+    body[data-aba=online] #col-online{display:flex}
+    body[data-aba=online] .vista{display:none !important}
+    body:is([data-aba=mesa],[data-aba=hist]) #vista-rolagens{grid-template-columns:minmax(0,1fr)}
+    body[data-aba=mesa] #col-hist,body[data-aba=hist] #col-acoes{display:none}
+    body[data-aba=canais] #vista-canais{grid-template-columns:minmax(0,1fr)}
+    body:not([data-conversa]) #painel-conversa{display:none}
+    body[data-conversa] #lista-canais{display:none}
+    #voltar{display:block}
+    body[data-aba=missoes] #vista-missoes{display:block;overflow-y:auto}
+    #vista-missoes .coluna{overflow:visible;margin-bottom:10px}
+  }
+</style>
+</head>
+<body data-aba="mesa">
+
+<!-- ================= LOGIN ================= -->
+<div id="tela-login">
+  <div class="caixa-login">
+    <header>
+      <div class="logo"><img src="67044.png" alt="Logo F.E.A.C" onerror="this.parentNode.classList.add('falhou');this.parentNode.textContent='F.E.A.C'"></div>
+      <h1 class="marca">F.E.A.C</h1>
+      <p class="subtitulo">Terminal de acesso restrito</p>
+    </header>
+    <form id="form-login" onsubmit="return false" autocomplete="off">
+      <span class="rotulo">Cargo</span>
+      <div class="cargos">
+        <button type="button" data-cargo="agente" aria-pressed="true">Agente<br>(Jogador)</button>
+        <button type="button" data-cargo="mestre" aria-pressed="false">Diretor<br>(Mestre)</button>
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="in-nome">Nome</label>
+        <input type="text" id="in-nome" maxlength="40" placeholder="Personagem ou Mestre">
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="in-senha" id="rotulo-senha">Senha de Acesso</label>
+        <input type="password" id="in-senha" maxlength="100">
+      </div>
+      <p id="erro-login" role="alert"></p>
+      <button type="submit" class="primario" id="btn-entrar">Acessar Terminal</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MESA ================= -->
+<div id="tela-app" hidden>
+  <header class="topo">
+    <div class="logo"><img src="67044.png" alt="" onerror="this.parentNode.classList.add('falhou');this.parentNode.textContent='F'"></div>
+    <div class="topo-meio">
+      <div class="marca">F.E.A.C</div>
+      <div class="quem"><span class="ponto" id="ponto"></span><span id="quem"></span></div>
+    </div>
+    <button class="mini" id="btn-som" type="button"></button>
+    <button class="mini" id="btn-sair" type="button">Sair</button>
+  </header>
+
+  <nav class="navegacao">
+    <button type="button" data-aba="mesa" aria-pressed="true">Rolagens</button>
+    <button type="button" class="so-mobile" data-aba="hist" aria-pressed="false">Histórico</button>
+    <button type="button" data-aba="canais" aria-pressed="false">Canais<span class="contador" id="cont-canais"></span></button>
+    <button type="button" data-aba="missoes" aria-pressed="false">Missões<span class="contador" id="cont-missoes"></span></button>
+    <button type="button" class="so-mobile" data-aba="online" aria-pressed="false">Online</button>
+  </nav>
+
+  <main>
+    <aside class="coluna" id="col-online">
+      <section class="painel">
+        <h2>Conectados <span id="qtd-online"></span></h2>
+        <div id="lista-online"></div>
+      </section>
+      <details class="painel so-mestre" open>
+        <summary>Controle da Mesa</summary>
+        <div class="acoes" style="flex-direction:column;margin:0">
+          <button type="button" class="perigo" id="btn-limpar-hist">Limpar Histórico</button>
+          <button type="button" class="perigo" id="btn-cancelar-todos">Cancelar Pedidos</button>
+          <button type="button" class="perigo" id="btn-limpar-ocultas">Limpar Ocultas</button>
+          <button type="button" class="perigo" id="btn-limpar-msgs">Limpar Avisos</button>
+          <button type="button" class="perigo" id="btn-limpar-conversas">Limpar Conversas</button>
+          <button type="button" class="perigo" id="btn-limpar-missoes">Limpar Missões</button>
+        </div>
+      </details>
+    </aside>
+
+    <!-- ----- Rolagens ----- -->
+    <div class="vista" id="vista-rolagens">
+      <section class="coluna" id="col-acoes">
+        <section class="painel" id="resultado" hidden aria-live="polite">
+          <div class="rotulo" id="res-titulo"></div>
+          <div class="total" id="res-total"></div>
+          <div class="detalhe" id="res-detalhe"></div>
+        </section>
+
+        <section class="painel so-agente" id="painel-msgs" hidden>
+          <h2>Avisos Confidenciais</h2>
+          <div class="rolavel" id="minhas-msgs"></div>
+        </section>
+        <section class="painel so-agente">
+          <h2>Pedidos do Diretor</h2>
+          <div id="meus-pedidos"></div>
+          <div class="vazio" id="sem-meus-pedidos">Nenhum pedido pendente.</div>
+        </section>
+        <section class="painel so-agente">
+          <h2>Rolagem Livre</h2>
+          <form id="form-livre" onsubmit="return false" autocomplete="off">
+            <div class="campo"><input type="text" id="livre-desc" maxlength="200" placeholder="Descrição (opcional)"></div>
+            <div class="linha-flex">
+              <input type="text" id="livre-formula" maxlength="100" placeholder="1d20+4" aria-label="Fórmula do dado" autocapitalize="off" spellcheck="false">
+              <button type="submit" class="primario">Rola Dados</button>
+            </div>
+          </form>
+        </section>
+
+        <details class="painel so-mestre" open>
+          <summary>Pedir Rolagem</summary>
+          <form id="form-pedido" onsubmit="return false" autocomplete="off">
+            <div class="campo">
+              <label class="rotulo" for="ped-formula">Fórmula</label>
+              <input type="text" id="ped-formula" maxlength="100" placeholder="1d100-10" autocapitalize="off" spellcheck="false">
+            </div>
+            <div class="campo"><span class="rotulo">Alvo</span><div class="alvos" id="alvos"></div></div>
+            <div class="campo">
+              <label class="rotulo" for="ped-motivo">Motivo / Teste</label>
+              <input type="text" id="ped-motivo" maxlength="200" placeholder="Teste de Percepção na sala escura">
+            </div>
+            <button type="submit" class="primario largo">Enviar Pedido</button>
+          </form>
+        </details>
+        <details class="painel so-mestre" open>
+          <summary>Rolagem Rápida</summary>
+          <form id="form-rapida" onsubmit="return false" autocomplete="off">
+            <div class="campo"><input type="text" id="rap-desc" maxlength="200" placeholder="Descrição (opcional)"></div>
+            <div class="linha-flex">
+              <input type="text" id="rap-formula" maxlength="100" placeholder="1d287" aria-label="Fórmula do dado" autocapitalize="off" spellcheck="false">
+              <button type="submit" class="primario">Rolar</button>
+            </div>
+            <label class="check"><input type="checkbox" id="rap-oculta"> Rolagem Oculta (Apenas Mestre)</label>
+          </form>
+        </details>
+        <details class="painel so-mestre" open>
+          <summary>Pedidos Pendentes</summary>
+          <div id="lista-pendentes"></div>
+        </details>
+        <details class="painel so-mestre">
+          <summary>Aviso Confidencial</summary>
+          <form id="form-msg" onsubmit="return false" autocomplete="off">
+            <div class="campo"><span class="rotulo">Para</span><div class="alvos" id="destinatarios"></div></div>
+            <div class="campo">
+              <label class="rotulo" for="msg-texto">Mensagem</label>
+              <textarea id="msg-texto" maxlength="1000" placeholder="Só você percebe passos atrás da porta..."></textarea>
+            </div>
+            <button type="submit" class="primario largo">Enviar Aviso</button>
+          </form>
+          <div id="bloco-enviadas" hidden>
+            <span class="rotulo">Enviados</span>
+            <div class="rolavel" id="enviadas"></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="coluna" id="col-hist">
+        <section class="painel">
+          <h2>Histórico em Tempo Real</h2>
+          <div class="abas so-mestre">
+            <button type="button" data-hist="publico" aria-pressed="true">Público</button>
+            <button type="button" data-hist="oculto" aria-pressed="false">Oculto (<span id="qtd-ocultas">0</span>)</button>
+          </div>
+          <div id="lista-publica"></div>
+          <div id="lista-oculta" class="so-mestre" hidden></div>
+        </section>
+      </section>
+    </div>
+
+    <!-- ----- Canais ----- -->
+    <div class="vista" id="vista-canais">
+      <nav class="coluna painel" id="lista-canais" aria-label="Canais"></nav>
+      <section class="painel" id="painel-conversa">
+        <div class="cab-conversa">
+          <button type="button" class="mini" id="voltar" aria-label="Voltar aos canais">‹</button>
+          <div><strong id="conv-titulo">Canais</strong><small id="conv-sub">Selecione um canal</small></div>
+        </div>
+        <div id="conversa-msgs"></div>
+        <form id="form-chat" class="linha-flex" onsubmit="return false" autocomplete="off" hidden>
+          <input type="text" id="chat-texto" maxlength="1000" placeholder="Transmitir mensagem..." aria-label="Mensagem">
+          <button type="submit" class="primario">Enviar</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- ----- Missões ----- -->
+    <div class="vista" id="vista-missoes">
+      <section class="coluna so-mestre">
+        <details class="painel" open>
+          <summary>Nova Missão</summary>
+          <form id="form-missao" onsubmit="return false" autocomplete="off">
+            <div class="campo">
+              <label class="rotulo" for="mis-titulo">Título da Missão</label>
+              <input type="text" id="mis-titulo" maxlength="100">
+            </div>
+            <div class="campo">
+              <label class="rotulo" for="mis-desc">Descrição / Objetivos</label>
+              <textarea id="mis-desc" maxlength="3000"></textarea>
+            </div>
+            <div class="campo"><span class="rotulo">Alvo</span><div class="alvos" id="alvos-missao"></div></div>
+            <label class="check"><input type="checkbox" id="mis-obrig"> Obrigatória</label>
+            <button type="submit" class="primario largo">Despachar Missão</button>
+          </form>
+        </details>
+      </section>
+      <section class="coluna">
+        <section class="painel"><h2>Missões</h2><div id="missoes-abertas"></div></section>
+        <details class="painel"><summary>Histórico de Missões</summary><div id="missoes-arquivo"></div></details>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="aviso" role="status" hidden></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import {
+  initializeAuth, browserSessionPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {
+  getDatabase, ref, set, update, remove, push, onValue, onDisconnect,
+  serverTimestamp, query, limitToLast
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAau8aFbWE4bih6q226MFvxTCbz4tOaJLo",
+  authDomain: "feac-73b78.firebaseapp.com",
+  databaseURL: "https://feac-73b78-default-rtdb.firebaseio.com",
+  projectId: "feac-73b78",
+  storageBucket: "feac-73b78.firebasestorage.app",
+  messagingSenderId: "1005413523378",
+  appId: "1:1005413523378:web:c6afcb5e014d3de6100eab"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = initializeAuth(app, { persistence: browserSessionPersistence });
+const db = getDatabase(app);
+const $ = id => document.getElementById(id);
+const NEGADO = "Acesso Negado: Credenciais inválidas";
+const EMAIL_DIRETOR = "diretor@feac.local";
+const MAX_HISTORICO = 200;
+
+// S.id identifica a pessoa nas conversas: "diretor" ou o UID da conta do agente
+const S = {
+  cargo: "agente", nome: "", uid: "", id: "",
+  online: {}, agentes: {}, nomeDiretor: "Diretor", pedidos: {},
+  alvoTodos: true, alvos: new Map(), destinatarios: new Map(),
+  missaoTodos: true, missaoAlvos: new Set(),
+  canais: {}, lidas: {}, canalAberto: null,
+  missoes: {}, status: {}, relatorios: {}, estados: new Map(),
+  vistos: new Set()
+};
+
+/* ================= UTILITÁRIOS ================= */
+
+const pref = {
+  ler(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  gravar(k, v){ try { localStorage.setItem(k, v); } catch {} }
+};
+const sessao = {
+  ler(k){ try { return sessionStorage.getItem(k); } catch { return null; } },
+  gravar(k, v){ try { sessionStorage.setItem(k, v); } catch {} },
+  apagar(k){ try { sessionStorage.removeItem(k); } catch {} }
+};
+
+function el(tag, classe, texto){
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto; // textContent: nada digitado vira HTML
+  return e;
+}
+function botao(texto, classe, acao){
+  const b = el("button", classe, texto);
+  b.type = "button";
+  if (acao) b.addEventListener("click", acao);
+  return b;
+}
+function chip(texto, ativo, acao){
+  const b = botao(texto, "", acao);
+  b.setAttribute("aria-pressed", ativo);
+  return b;
+}
+function entrada(tag, nome, dica, max){
+  const c = el(tag);
+  if (tag === "input") c.type = "text";
+  c.dataset.campo = nome;
+  c.placeholder = dica;
+  c.maxLength = max;
+  return c;
+}
+
+let timerAviso;
+function avisar(msg){
+  const a = $("aviso");
+  a.textContent = msg;
+  a.hidden = false;
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => a.hidden = true, 4000);
+}
+
+const foiNegado = e => /permission[_ ]denied/i.test(`${e?.code || ""} ${e?.message || ""}`);
+const falha = e => avisar(foiNegado(e) ? NEGADO : "Falha ao comunicar com o servidor.");
+
+const R = caminho => ref(db, `feac/${caminho}`);
+const raiz = () => ref(db, "feac");
+const mestre = () => S.cargo === "mestre";
+const marcar = aba => {
+  if (document.body.dataset.aba !== aba) document.querySelector(`.navegacao [data-aba="${aba}"]`).classList.add("novo");
+};
+const listaAgentes = () => Object.entries(S.agentes)
+  .filter(([, a]) => a?.nome)
+  .map(([uid, a]) => [uid, a.nome])
+  .sort((a, b) => a[1].localeCompare(b[1]));
+const nomeDe = id => id === "diretor" ? `${S.nomeDiretor} (Diretor)` : S.agentes[id]?.nome || "Agente";
+const estaOnline = id => id === "diretor"
+  ? Object.values(S.online).some(u => u.cargo === "mestre")
+  : Boolean(S.online[id]);
+
+// Redesenha só o que mudou, preservando o que está sendo digitado
+function sincronizar(caixa, itens){
+  const atuais = new Map([...caixa.children].map(c => [c.dataset.id, c]));
+  itens.forEach((item, i) => {
+    const antigo = atuais.get(item.id);
+    let no = antigo;
+    if (!antigo || antigo.dataset.sig !== item.sig) {
+      no = item.criar();
+      no.dataset.id = item.id;
+      no.dataset.sig = item.sig;
+      if (antigo) {
+        const foco = antigo.contains(document.activeElement) ? document.activeElement.dataset.campo : null;
+        antigo.querySelectorAll("[data-campo]").forEach(c => {
+          const destino = no.querySelector(`[data-campo="${c.dataset.campo}"]`);
+          if (destino) destino.value = c.value;
+        });
+        antigo.replaceWith(no);
+        if (foco) no.querySelector(`[data-campo="${foco}"]`)?.focus();
+      }
+    }
+    if (caixa.children[i] !== no) caixa.insertBefore(no, caixa.children[i] || null);
+    atuais.delete(item.id);
+  });
+  atuais.forEach(n => n.remove());
+}
+const vazio = texto => ({ id: "vazio", sig: texto, criar: () => el("div", "vazio", texto) });
+
+function formatarHora(ts){
+  if (typeof ts !== "number") return "--:--";
+  const d = new Date(ts);
+  const hora = d.toLocaleTimeString("pt-BR");
+  return d.toDateString() === new Date().toDateString()
+    ? hora
+    : `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${hora}`;
+}
+
+/* ================= MOTOR DE DADOS ================= */
+
+const LIMITE = { dados: 1000, lados: 99999, modificador: 1000000 };
+
+function interpretar(texto){
+  const formula = String(texto).toLowerCase().replace(/\s+/g, "").replace(/[−–—]/g, "-");
+  if (!formula) throw new Error("Digite uma fórmula, ex.: 1d20+4");
+  if (formula.length > 100 || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(formula))
+    throw new Error("Fórmula inválida. Ex.: 1d287, 2d20+5, 1d100-10");
+
+  let totalDados = 0;
+  const termos = [...formula.matchAll(/([+-]?)(\d*d\d+|\d+)/g)].map(([, sinal, corpo]) => {
+    const s = sinal === "-" ? -1 : 1;
+    if (!corpo.includes("d")) {
+      const valor = Number(corpo);
+      if (valor > LIMITE.modificador) throw new Error(`Modificador máximo: ${LIMITE.modificador}`);
+      return { sinal: s, valor };
+    }
+    const [q, l] = corpo.split("d");
+    const qtd = q === "" ? 1 : Number(q);
+    const lados = Number(l);
+    if (qtd < 1) throw new Error("A quantidade de dados deve ser pelo menos 1.");
+    if (lados < 2 || lados > LIMITE.lados) throw new Error(`Os lados vão de d2 até d${LIMITE.lados}.`);
+    totalDados += qtd;
+    return { sinal: s, qtd, lados };
+  });
+
+  if (!totalDados) throw new Error("Inclua ao menos um dado, ex.: d6");
+  if (totalDados > LIMITE.dados) throw new Error(`Máximo de ${LIMITE.dados} dados por rolagem.`);
+  return { formula, termos };
+}
+
+// Sorteio criptográfico sem viés (descarta a sobra do intervalo)
+function sortear(lados){
+  const teto = Math.floor(0x100000000 / lados) * lados;
+  const buf = new Uint32Array(1);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= teto);
+  return (buf[0] % lados) + 1;
+}
+
+function rolar(texto){
+  const { formula, termos } = interpretar(texto);
+  let total = 0;
+  const partes = termos.map((t, i) => {
+    let trecho;
+    if (t.lados) {
+      const faces = Array.from({ length: t.qtd }, () => sortear(t.lados));
+      total += t.sinal * faces.reduce((a, b) => a + b, 0);
+      trecho = `[${faces.join(", ")}]`;
+    } else {
+      total += t.sinal * t.valor;
+      trecho = String(t.valor);
+    }
+    if (i === 0) return (t.sinal < 0 ? "- " : "") + trecho;
+    return (t.sinal < 0 ? "- " : "+ ") + trecho;
+  });
+  return { formula, detalhe: partes.join(" "), total };
+}
+
+function montarEntrada(resultado, motivo, descricao){
+  return {
+    uid: S.uid, nome: S.nome, cargo: S.cargo, ...resultado,
+    motivo: motivo || null, descricao: descricao || null,
+    ts: serverTimestamp()
+  };
+}
+
+// Duração do giro. Zero se o aparelho pedir para reduzir movimento.
+const DURACAO = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+let timerGiro, timerRevelar;
+
+function mostrarResultado(r, oculta){
+  clearInterval(timerGiro);
+  clearTimeout(timerRevelar);
+  const card = $("resultado");
+  $("res-titulo").textContent = `${oculta ? "Rolagem oculta" : "Seu resultado"} · ${r.formula}`;
+  card.classList.remove("rolando", "revelado");
+  card.hidden = false;
+  $("col-acoes").scrollTo({ top: 0, behavior: "smooth" });
+
+  const revelar = () => {
+    clearInterval(timerGiro);
+    card.classList.replace("rolando", "revelado");
+    card.setAttribute("aria-busy", "false");
+    $("res-total").textContent = r.total;
+    $("res-detalhe").textContent = r.detalhe;
+  };
+  if (!DURACAO) return revelar();
+
+  void card.offsetWidth; // reinicia a animação em rolagens seguidas
+  card.classList.add("rolando");
+  card.setAttribute("aria-busy", "true");
+  $("res-detalhe").textContent = "Rolando...";
+  // Números de efeito: o resultado verdadeiro já foi sorteado em "r"
+  const girar = () => $("res-total").textContent = rolar(r.formula).total;
+  girar();
+  timerGiro = setInterval(girar, 70);
+  timerRevelar = setTimeout(revelar, DURACAO);
+}
+
+/* ================= SOM (Web Audio) ================= */
+
+let audio;
+let mudo = pref.ler("feac-mudo") === "1";
+
+function prepararAudio(){
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== "running") audio.resume();
+  } catch {}
+}
+function tocar(notas, onda, intervalo, duracao, volume){
+  if (mudo || !audio) return;
+  notas.forEach((freq, i) => {
+    const osc = audio.createOscillator();
+    const ganho = audio.createGain();
+    const t = audio.currentTime + i * intervalo;
+    osc.type = onda;
+    osc.frequency.value = freq;
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
+    osc.connect(ganho).connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + duracao + 0.01);
+  });
+}
+// Pedido de rolagem: dois bipes secos e agudos
+const bip = () => tocar([880, 1320], "square", 0.12, 0.09, 0.06);
+// Mensagem privada: três notas suaves e descendentes
+const somMensagem = () => tocar([1568, 1175, 784], "sine", 0.17, 0.4, 0.22);
+function pintarSom(){
+  $("btn-som").textContent = mudo ? "Mudo" : "Som";
+  $("btn-som").setAttribute("aria-label", mudo ? "Ativar som" : "Silenciar");
+  $("btn-som").style.color = mudo ? "var(--frio)" : "var(--texto)";
+}
+$("btn-som").addEventListener("click", () => {
+  mudo = !mudo;
+  pref.gravar("feac-mudo", mudo ? "1" : "0");
+  pintarSom();
+  prepararAudio();
+  bip();
+});
+["pointerup", "keydown"].forEach(tipo => document.addEventListener(tipo, () => prepararAudio()));
+pintarSom();
+
+// Nova missão: alarme grave e alternado
+const somMissao = () => tocar([330, 494, 330, 494], "sawtooth", 0.17, 0.14, 0.09);
+
+// Rolagem avulsa (agente ou mestre)
+function rolagemAvulsa(campoFormula, campoDesc, oculta){
+  let r;
+  try { r = rolar($(campoFormula).value); }
+  catch (e) { avisar(e.message); return; }
+  const destino = R(oculta ? "ocultas" : "historico");
+  const descricao = $(campoDesc).value.trim();
+  $(campoDesc).value = "";
+  mostrarResultado(r, oculta);
+  // Grava só depois do giro, para o histórico não revelar o resultado antes
+  setTimeout(() => set(push(destino), montarEntrada(r, null, descricao)).catch(falha), DURACAO);
+}
+
+/* ================= LOGIN ================= */
+
+// "João Corvo" -> joaocorvo@feac.local
+function emailDoNome(nome){
+  const usuario = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return usuario ? `${usuario}@feac.local` : "";
+}
+
+const ERROS = {
+  "auth/invalid-credential": NEGADO,
+  "auth/wrong-password": NEGADO,
+  "auth/user-not-found": NEGADO,
+  "auth/invalid-email": NEGADO,
+  "auth/user-disabled": "Acesso Negado: conta desativada.",
+  "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos.",
+  "auth/operation-not-allowed": "Ative o login por E-mail/senha no Firebase.",
+  "auth/network-request-failed": "Sem conexão com o servidor."
+};
+function textoDoErro(e){
+  if (foiNegado(e)) return "Acesso negado pelo banco: confira as regras publicadas no Firebase.";
+  if (e.message === "TIMEOUT") return "Sem conexão com o servidor. Recarregue e tente de novo.";
+  return ERROS[e.code] || `Falha no login (${e.code || e.message})`;
+}
+
+function escolherCargo(cargo){
+  S.cargo = cargo;
+  document.querySelectorAll("[data-cargo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cargo === cargo));
+  $("rotulo-senha").textContent = cargo === "mestre" ? "Senha de Diretor" : "Senha de Acesso";
+  $("erro-login").textContent = "";
+}
+document.querySelectorAll("[data-cargo]").forEach(b => b.addEventListener("click", () => escolherCargo(b.dataset.cargo)));
+$("in-nome").value = pref.ler("feac-nome") || "";
+escolherCargo(pref.ler("feac-cargo") === "mestre" ? "mestre" : "agente");
+
+function carregando(sim){
+  $("btn-entrar").disabled = sim;
+  $("btn-entrar").textContent = sim ? "Verificando..." : "Acessar Terminal";
+}
+function comPrazo(promessa, ms = 12000){
+  return Promise.race([
+    promessa,
+    new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), ms))
+  ]);
+}
+
+let refPresenca;
+const registrarPresenca = async () => {
+  await onDisconnect(refPresenca).remove();
+  await set(refPresenca, { nome: S.nome, cargo: S.cargo });
+};
+
+async function entrar(user, nome){
+  const diretor = user.email === EMAIL_DIRETOR;
+  Object.assign(S, { cargo: diretor ? "mestre" : "agente", nome, uid: user.uid, id: diretor ? "diretor" : user.uid });
+  await comPrazo(diretor
+    ? set(R("diretor"), { nome })
+    : set(R(`agentes/${user.uid}`), { nome, visto: serverTimestamp() }));
+  refPresenca = push(R(`presenca/${user.uid}`));
+  await comPrazo(registrarPresenca());
+  pref.gravar("feac-nome", nome);
+  pref.gravar("feac-cargo", S.cargo);
+  sessao.gravar("feac-sessao", nome);
+  entrarNaMesa();
+}
+
+$("form-login").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  prepararAudio(); // precisa acontecer dentro do toque do usuário
+
+  const erro = $("erro-login");
+  const nome = $("in-nome").value.trim();
+  const senha = $("in-senha").value;
+  const diretor = S.cargo === "mestre";
+  erro.textContent = "";
+  if (!nome || !senha) { erro.textContent = "Preencha todos os campos."; return; }
+  const email = diretor ? EMAIL_DIRETOR : emailDoNome(nome);
+  if (!email || (!diretor && email === EMAIL_DIRETOR)) { erro.textContent = NEGADO; return; }
+
+  carregando(true);
+  try {
+    const { user } = await comPrazo(signInWithEmailAndPassword(auth, email, senha));
+    await entrar(user, nome);
+  } catch (e) {
+    erro.textContent = textoDoErro(e);
+    signOut(auth).catch(() => {});
+    carregando(false);
+  }
+});
+
+// Recarregar a página na mesma aba mantém o acesso
+const pararDeObservar = onAuthStateChanged(auth, async user => {
+  pararDeObservar();
+  const nome = sessao.ler("feac-sessao");
+  if (!user || !nome) return;
+  carregando(true);
+  try { await entrar(user, nome); }
+  catch (e) { $("erro-login").textContent = textoDoErro(e); carregando(false); }
+});
+
+function entrarNaMesa(){
+  $("in-senha").value = "";
+  document.body.classList.toggle("mestre", mestre());
+  $("tela-login").hidden = true;
+  $("tela-app").hidden = false;
+  $("quem").textContent = `${mestre() ? "Diretor" : "Agente"} · ${S.nome}`;
+
+  onValue(ref(db, ".info/connected"), snap => {
+    const ligado = snap.val() === true;
+    $("ponto").classList.toggle("on", ligado);
+    if (ligado) registrarPresenca().catch(falha); // volta à lista após queda de rede
+  });
+  onValue(R("presenca"), snap => {
+    S.online = {};
+    Object.entries(snap.val() || {}).forEach(([uid, conexoes]) => {
+      const u = Object.values(conexoes).find(c => c?.nome);
+      if (u) S.online[uid] = u;
+    });
+    desenharPessoas();
+  }, falha);
+  onValue(R("agentes"), snap => {
+    S.agentes = snap.val() || {};
+    assinarConversas();
+    desenharPessoas();
+    desenharConversa();
+    desenharMissoes();
+  }, falha);
+  onValue(R("diretor"), snap => {
+    S.nomeDiretor = snap.val()?.nome || "Diretor";
+    desenharCanais();
+    desenharConversa();
+  }, falha);
+  onValue(R("pedidos"), snap => {
+    S.pedidos = snap.val() || {};
+    mestre() ? desenharPendentes() : desenharMeusPedidos();
+  }, falha);
+
+  let primeira = true;
+  onValue(query(R("historico"), limitToLast(MAX_HISTORICO)), snap => {
+    desenharRolagens($("lista-publica"), snap, "Nenhuma rolagem registrada.");
+    if (!primeira && snap.exists()) marcar("hist");
+    primeira = false;
+  }, falha);
+
+  if (mestre()) {
+    onValue(R("correio"), desenharEnviadas, falha);
+    onValue(query(R("ocultas"), limitToLast(MAX_HISTORICO)), snap => {
+      $("qtd-ocultas").textContent = snap.size;
+      desenharRolagens($("lista-oculta"), snap, "Nenhuma rolagem oculta.");
+    }, falha);
+  } else {
+    onValue(R(`correio/${S.uid}`), desenharMinhasMensagens, falha);
+  }
+
+  // Canais e missões começam depois de saber o que já foi visto
+  let iniciado = false;
+  onValue(R(`lidas/${S.id}`), snap => {
+    S.lidas = snap.val() || {};
+    if (!iniciado) { iniciado = true; iniciarCanais(); iniciarMissoes(); }
+    else { desenharCanais(); desenharMissoes(); }
+  }, falha);
+}
+
+$("btn-sair").addEventListener("click", async () => {
+  sessao.apagar("feac-sessao");
+  try {
+    await comPrazo(remove(refPresenca), 2000);
+    await comPrazo(onDisconnect(refPresenca).cancel(), 2000);
+    await comPrazo(signOut(auth), 2000);
+  } catch {}
+  location.reload();
+});
+
+/* ================= NAVEGAÇÃO ================= */
+
+const telaLarga = () => matchMedia("(min-width:861px)").matches;
+
+function irPara(aba){
+  document.body.dataset.aba = aba;
+  document.querySelectorAll(".navegacao button").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.aba === aba);
+    if (b.dataset.aba === aba) b.classList.remove("novo");
+  });
+  if (aba === "canais") {
+    if (!S.canalAberto && telaLarga()) abrirCanal("geral");
+    else desenharConversa(true);
+  }
+  if (aba === "missoes") marcarMissoesVistas();
+}
+document.querySelectorAll(".navegacao button").forEach(b => b.addEventListener("click", () => irPara(b.dataset.aba)));
+document.addEventListener("visibilitychange", () => { marcarLido(); marcarMissoesVistas(); });
+
+document.querySelectorAll("[data-hist]").forEach(b => b.addEventListener("click", () => {
+  const oculto = b.dataset.hist === "oculto";
+  $("lista-publica").hidden = oculto;
+  $("lista-oculta").hidden = !oculto;
+  document.querySelectorAll("[data-hist]").forEach(o => o.setAttribute("aria-pressed", o === b));
+}));
+
+/* ================= PESSOAS ================= */
+
+function desenharPessoas(){
+  const lista = Object.entries(S.online).sort(([, a], [, b]) =>
+    (a.cargo === "mestre" ? 0 : 1) - (b.cargo === "mestre" ? 0 : 1) || a.nome.localeCompare(b.nome));
+  $("lista-online").replaceChildren(...lista.map(([uid, u]) => {
+    const item = el("div", "online-item");
+    item.append(
+      el("span", "", u.nome + (uid === S.uid ? " (você)" : "")),
+      el("span", "etiqueta" + (u.cargo === "mestre" ? " mestre" : ""), u.cargo === "mestre" ? "Diretor" : "Agente")
+    );
+    return item;
+  }));
+  $("qtd-online").textContent = `(${lista.length})`;
+  if (mestre()) { desenharAlvos(); desenharDestinatarios(); desenharAlvosMissao(); }
+  desenharCanais();
+}
+
+const semAgentes = texto => [el("span", "frio", texto)];
+
+function desenharAlvos(){
+  const nomes = new Map();
+  Object.entries(S.online).forEach(([uid, u]) => { if (u.cargo === "agente") nomes.set(uid, u.nome); });
+  // Mantém visível quem foi selecionado e caiu momentaneamente
+  S.alvos.forEach((nome, uid) => { if (!nomes.has(uid)) nomes.set(uid, `${nome} (offline)`); });
+
+  $("alvos").replaceChildren(
+    chip("Todos os Agentes", S.alvoTodos, () => { S.alvoTodos = true; S.alvos.clear(); desenharAlvos(); }),
+    ...[...nomes].map(([uid, nome]) => chip(nome, S.alvos.has(uid), () => {
+      S.alvos.has(uid) ? S.alvos.delete(uid) : S.alvos.set(uid, nome.replace(/ \(offline\)$/, ""));
+      S.alvoTodos = S.alvos.size === 0;
+      desenharAlvos();
+    }))
+  );
+}
+
+function desenharDestinatarios(){
+  const chips = listaAgentes().map(([uid, nome]) =>
+    chip(estaOnline(uid) ? nome : `${nome} (offline)`, S.destinatarios.has(uid), () => {
+      S.destinatarios.has(uid) ? S.destinatarios.delete(uid) : S.destinatarios.set(uid, nome);
+      desenharDestinatarios();
+    }));
+  $("destinatarios").replaceChildren(...(chips.length ? chips : semAgentes("Nenhum agente registrado ainda.")));
+}
+
+function desenharAlvosMissao(){
+  $("alvos-missao").replaceChildren(
+    chip("Todo o Grupo", S.missaoTodos, () => { S.missaoTodos = true; S.missaoAlvos.clear(); desenharAlvosMissao(); }),
+    ...listaAgentes().map(([uid, nome]) => chip(nome, S.missaoAlvos.has(uid), () => {
+      S.missaoAlvos.has(uid) ? S.missaoAlvos.delete(uid) : S.missaoAlvos.add(uid);
+      S.missaoTodos = S.missaoAlvos.size === 0;
+      desenharAlvosMissao();
+    }))
+  );
+}
+
+/* ================= PEDIDOS DE ROLAGEM ================= */
+
+function desenharMeusPedidos(){
+  const meus = Object.entries(S.pedidos).filter(([, p]) =>
+    p.formula && (p.todos || p.alvos?.[S.uid]) && !p.respostas?.[S.uid]);
+  let chegouNovo = false;
+  meus.forEach(([id]) => { if (!S.vistos.has(id)) { S.vistos.add(id); chegouNovo = true; } });
+
+  sincronizar($("meus-pedidos"), meus.map(([id, p]) => ({ id, sig: id, criar: () => {
+    const card = el("form", "pedido destaque");
+    card.autocomplete = "off";
+    const obs = entrada("input", "obs", "Sua observação (opcional)", 200);
+    const b = el("button", "primario", "Rola Dados");
+    b.type = "submit";
+    card.append(
+      el("div", "rotulo", `Pedido de ${p.mestre}`),
+      el("div", "formula", p.formula),
+      el("div", "motivo", p.motivo || "Sem motivo informado."),
+      obs, b
+    );
+    card.addEventListener("submit", ev => { ev.preventDefault(); responderPedido(id, obs.value.trim(), b); });
+    return card;
+  } })));
+
+  $("sem-meus-pedidos").hidden = meus.length > 0;
+  if (chegouNovo) { bip(); marcar("mesa"); avisar("Novo pedido do Diretor."); }
+}
+
+function responderPedido(id, descricao, b){
+  const p = S.pedidos[id];
+  if (!p?.formula) return;
+  let r;
+  try { r = rolar(p.formula); }
+  catch (e) { avisar(e.message); return; }
+  b.disabled = true;
+  b.textContent = "Rolando...";
+  mostrarResultado(r, false);
+
+  // Histórico e resposta gravados juntos, em uma única operação, após o giro
+  setTimeout(() => {
+    const idRolagem = push(R("historico")).key;
+    update(raiz(), {
+      [`historico/${idRolagem}`]: montarEntrada(r, p.motivo, descricao),
+      [`pedidos/${id}/respostas/${S.uid}`]: true
+    }).catch(e => { b.disabled = false; b.textContent = "Rola Dados"; falha(e); });
+  }, DURACAO);
+}
+
+function desenharPendentes(){
+  const cards = [];
+  Object.entries(S.pedidos).forEach(([id, p]) => {
+    const alvos = Object.entries(p.alvos || {});
+    const concluido = !p.todos && alvos.length && alvos.every(([k]) => p.respostas?.[k]);
+    if (!p.formula || concluido) { remove(R(`pedidos/${id}`)).catch(falha); return; }
+
+    const respondeu = Object.keys(p.respostas || {}).length;
+    const card = el("div", "pedido");
+    const b = botao(p.todos && respondeu ? "Encerrar" : "Cancelar", "mini perigo",
+      () => remove(R(`pedidos/${id}`)).catch(falha));
+    b.style.marginTop = "8px";
+    card.append(
+      el("div", "formula", p.formula),
+      el("div", "motivo", p.motivo || "Sem motivo informado."),
+      el("div", "frio", p.todos
+        ? `Todos os Agentes · ${respondeu} resposta(s)`
+        : alvos.map(([k, nome]) => `${p.respostas?.[k] ? "✓" : "…"} ${nome}`).join(" · ")),
+      b
+    );
+    cards.push(card);
+  });
+  $("lista-pendentes").replaceChildren(...(cards.length ? cards : [el("div", "vazio", "Nenhum pedido pendente.")]));
+}
+
+function desenharRolagens(caixa, snap, textoVazio){
+  const itens = [];
+  snap.forEach(filho => { itens.unshift(filho.val()); }); // mais recente no topo
+  if (!itens.length) { caixa.replaceChildren(el("div", "vazio", textoVazio)); return; }
+
+  caixa.replaceChildren(...itens.map(r => {
+    const item = el("article", "rolagem");
+    const cab = el("div", "cab");
+    cab.append(
+      el("span", "hora", formatarHora(r.ts)),
+      el("span", "nome", r.nome),
+      el("span", "frio", r.cargo === "mestre" ? " [Diretor]" : "")
+    );
+    item.append(cab, el("div", "", r.formula), el("div", "detalhe", r.detalhe));
+    if (r.motivo) item.append(el("div", "nota", `Motivo: ${r.motivo}`));
+    if (r.descricao) item.append(el("div", "nota frio", `Obs.: ${r.descricao}`));
+    item.append(el("div", "total", r.total));
+    return item;
+  }));
+}
+
+/* ================= AVISOS CONFIDENCIAIS ================= */
+
+// As chaves do Firebase são cronológicas: maior = mais recente
+const maisRecente = (a, b) => a < b ? 1 : -1;
+
+function desenharMinhasMensagens(snap){
+  const msgs = Object.entries(snap.val() || {})
+    .filter(([, m]) => m.texto)
+    .sort(([a, x], [b, y]) => Number(x.lida) - Number(y.lida) || maisRecente(a, b));
+
+  let chegouNova = false;
+  msgs.forEach(([id, m]) => {
+    if (!m.lida && !S.vistos.has(id)) { S.vistos.add(id); chegouNova = true; }
+  });
+
+  $("minhas-msgs").replaceChildren(...msgs.map(([id, m]) => {
+    const card = el("div", "mensagem " + (m.lida ? "lida" : "nova"));
+    const pe = el("div", "pe");
+    pe.append(el("span", "frio", `${m.de} · ${formatarHora(m.ts)}`));
+    if (!m.lida) pe.append(botao("Ciente", "mini",
+      () => set(R(`correio/${S.uid}/${id}/lida`), true).catch(falha)));
+    card.append(el("div", "texto", m.texto), pe);
+    return card;
+  }));
+  $("painel-msgs").hidden = !msgs.length;
+  if (chegouNova) { somMensagem(); marcar("mesa"); avisar("Novo aviso confidencial do Diretor."); }
+}
+
+function desenharEnviadas(snap){
+  const msgs = [];
+  snap.forEach(caixa => {
+    caixa.forEach(item => {
+      const m = item.val();
+      const caminho = `correio/${caixa.key}/${item.key}`;
+      if (m.texto) msgs.push({ ...m, id: item.key, caminho });
+      else remove(R(caminho)).catch(falha);
+    });
+  });
+  msgs.sort((a, b) => maisRecente(a.id, b.id));
+
+  $("enviadas").replaceChildren(...msgs.map(m => {
+    const card = el("div", "mensagem");
+    const pe = el("div", "pe");
+    pe.append(
+      el("span", m.lida ? "" : "frio", m.lida ? "✓ Ciente" : "Aguardando leitura"),
+      botao("Apagar", "mini perigo", () => remove(R(m.caminho)).catch(falha))
+    );
+    card.append(el("div", "rotulo", `Para ${m.para} · ${formatarHora(m.ts)}`), el("div", "texto", m.texto), pe);
+    return card;
+  }));
+  $("bloco-enviadas").hidden = !msgs.length;
+}
+
+/* ================= CANAIS ================= */
+
+// "geral", "diretor_UID" (Diretor e agente) ou "UID_UID" (entre agentes)
+const idCanal = outro => mestre() ? `diretor_${outro}`
+  : outro === "diretor" ? `diretor_${S.uid}`
+  : [S.uid, outro].sort().join("_");
+const meuCanal = canal => canal.split("_").includes(S.id);
+const naoLidas = canal => (S.canais[canal] || [])
+  .filter(m => m.id > (S.lidas[canal] || "") && m.de !== S.id).length;
+
+let canaisProntos = false;
+const assinados = new Set();
+
+function assinarCanal(canal, caminho){
+  if (assinados.has(canal)) return;
+  assinados.add(canal);
+  let primeira = true;
+  onValue(query(R(caminho), limitToLast(MAX_HISTORICO)), snap => {
+    receber(canal, snap, primeira);
+    primeira = false;
+  }, falha);
+}
+
+// O agente só consegue ler as conversas das quais participa
+function assinarConversas(){
+  if (!canaisProntos || mestre()) return;
+  ["diretor", ...Object.keys(S.agentes).filter(u => u !== S.uid)].forEach(outro => {
+    const canal = idCanal(outro);
+    assinarCanal(canal, `conversas/${canal}`);
+  });
+}
+
+function iniciarCanais(){
+  canaisProntos = true;
+  assinarCanal("geral", "chat");
+  if (!mestre()) { assinarConversas(); return; }
+
+  let primeira = true; // o Diretor intercepta todas as conversas
+  onValue(R("conversas"), snap => {
+    const existentes = new Set();
+    snap.forEach(c => { existentes.add(c.key); receber(c.key, c, primeira); });
+    Object.keys(S.canais).forEach(c => { if (c !== "geral" && !existentes.has(c)) delete S.canais[c]; });
+    primeira = false;
+    desenharCanais();
+    desenharConversa();
+  }, falha);
+}
+
+function receber(canal, snap, silencioso){
+  const antes = S.canais[canal]?.at(-1)?.id || "";
+  const msgs = [];
+  snap.forEach(item => {
+    const m = item.val();
+    if (m?.texto) msgs.push({ ...m, id: item.key });
+  });
+  S.canais[canal] = msgs;
+
+  const ultima = msgs.at(-1);
+  if (!silencioso && ultima && ultima.id > antes && ultima.de !== S.id) {
+    marcar("canais");
+    if (canal !== "geral" && meuCanal(canal)) avisar(`Nova mensagem de ${nomeDe(ultima.de)}.`);
+  }
+  if (canal === S.canalAberto) desenharConversa();
+  desenharCanais();
+}
+
+function desenharCanais(){
+  const item = (canal, nome, online) => {
+    const b = botao("", "canal", () => abrirCanal(canal));
+    b.setAttribute("aria-pressed", S.canalAberto === canal);
+    if (online !== undefined) b.append(el("span", "ponto" + (online ? " on" : "")));
+    b.append(el("span", "nome", nome), el("span", "contador", naoLidas(canal) || ""));
+    return b;
+  };
+  const lista = [item("geral", "# Chat Geral"), el("div", "grupo-canais", "Mensagens diretas")];
+  if (!mestre()) lista.push(item(idCanal("diretor"), nomeDe("diretor"), estaOnline("diretor")));
+  listaAgentes().filter(([uid]) => uid !== S.uid)
+    .forEach(([uid, nome]) => lista.push(item(idCanal(uid), nome, estaOnline(uid))));
+
+  if (mestre()) {
+    const pares = Object.keys(S.canais).filter(c => c !== "geral" && !meuCanal(c) && S.canais[c].length);
+    lista.push(el("div", "grupo-canais", "Interceptação"));
+    pares.forEach(c => lista.push(item(c, c.split("_").map(nomeDe).join(" ↔ "))));
+    if (!pares.length) lista.push(el("div", "vazio", "Nenhuma conversa entre agentes."));
+  }
+  $("lista-canais").replaceChildren(...lista);
+  $("cont-canais").textContent = Object.keys(S.canais).reduce((t, c) => t + naoLidas(c), 0) || "";
+}
+
+function abrirCanal(canal){
+  S.canalAberto = canal;
+  document.body.dataset.conversa = "aberta";
+  desenharConversa(true);
+  desenharCanais();
+}
+
+function desenharConversa(irAoFim){
+  const canal = S.canalAberto;
+  if (!canal) return;
+  const caixa = $("conversa-msgs");
+  const noFim = irAoFim || caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 60;
+
+  let titulo = "# Chat Geral", sub = "Todos os agentes e o Diretor", podeEscrever = true;
+  if (canal !== "geral") {
+    const partes = canal.split("_");
+    if (meuCanal(canal)) {
+      titulo = nomeDe(partes.find(p => p !== S.id));
+      sub = mestre() ? "Canal privado" : "Canal privado · sujeito a monitoramento da Direção";
+    } else {
+      titulo = partes.map(nomeDe).join(" ↔ ");
+      sub = "Interceptação · somente leitura";
+      podeEscrever = false;
+    }
+  }
+  $("conv-titulo").textContent = titulo;
+  $("conv-sub").textContent = sub;
+  $("form-chat").hidden = !podeEscrever;
+
+  const msgs = S.canais[canal] || [];
+  caixa.replaceChildren(...(msgs.length ? msgs.map(m => {
+    const balao = el("div", "balao" + (m.de === S.id ? " meu" : ""));
+    balao.append(el("small", "", `${nomeDe(m.de)} · ${formatarHora(m.ts)}`), el("div", "", m.texto));
+    return balao;
+  }) : [el("div", "vazio", "Canal sem transmissões.")]));
+  if (noFim) caixa.scrollTop = caixa.scrollHeight;
+  marcarLido();
+}
+
+// Só marca como lida a conversa que está de fato na tela
+function marcarLido(){
+  const canal = S.canalAberto;
+  const ultima = S.canais[canal]?.at(-1)?.id;
+  if (!ultima || document.hidden || !$("painel-conversa").offsetParent || ultima <= (S.lidas[canal] || "")) return;
+  S.lidas[canal] = ultima;
+  set(R(`lidas/${S.id}/${canal}`), ultima).catch(falha);
+  desenharCanais();
+}
+
+$("voltar").addEventListener("click", () => {
+  S.canalAberto = null;
+  delete document.body.dataset.conversa;
+  desenharCanais();
+});
+
+$("form-chat").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const texto = $("chat-texto").value.trim();
+  const canal = S.canalAberto;
+  if (!texto || !canal) return;
+  $("chat-texto").value = "";
+  const caminho = canal === "geral" ? "chat" : `conversas/${canal}`;
+  set(push(R(caminho)), { de: S.id, texto, ts: serverTimestamp() })
+    .catch(e => { $("chat-texto").value = texto; falha(e); });
+});
+
+/* ================= MISSÕES ================= */
+
+const ROTULOS = {
+  pendente: "Aguardando resposta",
+  ativa: "Ativa",
+  revisao: "Aguardando Aprovação do Diretor",
+  concluida: "Concluída",
+  recusada: "Recusada"
+};
+const encerrada = e => e === "concluida" || e === "recusada";
+// Sem registro: obrigatória já nasce ativa; opcional espera a resposta
+const estadoDe = (m, mid, uid) => S.status[mid]?.[uid]?.estado || (m.obrigatoria ? "ativa" : "pendente");
+const envolvidos = m => m.todos
+  ? listaAgentes()
+  : Object.entries(m.alvos || {}).map(([uid, nome]) => [uid, S.agentes[uid]?.nome || nome]);
+
+let missoesProntas = false;
+const assinaturas = new Map();
+
+function iniciarMissoes(){
+  missoesProntas = true;
+  if (mestre()) {
+    onValue(R("missoes"), snap => {
+      const v = snap.val() || {};
+      S.missoes = Object.assign({}, v.grupo, ...Object.values(v.pessoal || {}));
+      desenharMissoes();
+    }, falha);
+    let primeira = true;
+    onValue(R("status"), snap => {
+      const novo = snap.val() || {};
+      if (!primeira) avisarDiretor(novo);
+      primeira = false;
+      S.status = novo;
+      desenharMissoes();
+    }, falha);
+    onValue(R("relatorios"), snap => { S.relatorios = snap.val() || {}; desenharMissoes(); }, falha);
+    return;
+  }
+  let grupo = {}, pessoais = {};
+  const juntar = () => {
+    S.missoes = { ...grupo, ...pessoais };
+    assinarMissoes();
+    desenharMissoes();
+  };
+  onValue(R("missoes/grupo"), snap => { grupo = snap.val() || {}; juntar(); }, falha);
+  onValue(R(`missoes/pessoal/${S.uid}`), snap => { pessoais = snap.val() || {}; juntar(); }, falha);
+}
+
+function assinarMissoes(){
+  assinaturas.forEach((parar, mid) => {
+    if (!S.missoes[mid]) { parar.forEach(f => f()); assinaturas.delete(mid); }
+  });
+  Object.keys(S.missoes).forEach(mid => {
+    if (assinaturas.has(mid)) return;
+    // Erros ignorados: a permissão cai quando o Diretor exclui a missão
+    assinaturas.set(mid, [
+      onValue(R(`status/${mid}`), snap => { S.status[mid] = snap.val() || {}; desenharMissoes(); }, () => {}),
+      onValue(R(`relatorios/${mid}/${S.uid}`), snap => { S.relatorios[mid] = { [S.uid]: snap.val() }; desenharMissoes(); }, () => {})
+    ]);
+  });
+}
+
+function avisarDiretor(novo){
+  Object.entries(novo).forEach(([mid, porAgente]) => {
+    Object.entries(porAgente).forEach(([uid, s]) => {
+      const antes = S.status[mid]?.[uid]?.estado;
+      if (antes === s.estado || !S.missoes[mid]) return;
+      const verbo = { ativa: antes ? null : "aceitou", recusada: "recusou", revisao: "enviou relatório de" }[s.estado];
+      if (verbo) { marcar("missoes"); avisar(`${nomeDe(uid)} ${verbo}: ${S.missoes[mid].titulo}`); }
+    });
+  });
+}
+
+function desenharMissoes(){
+  if (!missoesProntas) return;
+  const abertas = [], arquivo = [];
+  let contador = 0, chegouNova = false;
+
+  Object.entries(S.missoes).forEach(([mid, m]) => {
+    const equipe = envolvidos(m);
+    const estados = equipe.map(([uid]) => estadoDe(m, mid, uid));
+    if (mestre()) {
+      const emRevisao = estados.filter(e => e === "revisao").length;
+      contador += emRevisao;
+      (estados.length && estados.every(encerrada) ? arquivo : abertas).push({
+        id: mid, ordem: emRevisao ? 0 : 1, data: m.criadaEm,
+        sig: JSON.stringify([m, equipe, estados, S.relatorios[mid] || 0]),
+        criar: () => cartaoDiretor(mid, m)
+      });
+      return;
+    }
+    const estado = estadoDe(m, mid, S.uid);
+    const marca = `m_${mid}`;
+    if (!S.lidas[marca]) {
+      contador++;
+      if (!S.vistos.has(marca)) { S.vistos.add(marca); chegouNova = true; }
+    }
+    const antes = S.estados.get(mid);
+    S.estados.set(mid, estado);
+    if (antes === "revisao" && (estado === "concluida" || estado === "ativa")) {
+      marcar("missoes");
+      avisar(`Relatório ${estado === "concluida" ? "aprovado" : "devolvido"}: ${m.titulo}`);
+    }
+    (encerrada(estado) ? arquivo : abertas).push({
+      id: mid, ordem: { pendente: 0, ativa: 1, revisao: 2 }[estado] ?? 3, data: m.criadaEm,
+      sig: JSON.stringify([m, equipe, estados, estado, S.relatorios[mid]?.[S.uid] || 0, S.vistos.has(marca)]),
+      criar: () => cartaoAgente(mid, m)
+    });
+  });
+
+  const ordenar = lista => lista.sort((a, b) => a.ordem - b.ordem || (b.data || 0) - (a.data || 0));
+  sincronizar($("missoes-abertas"), abertas.length ? ordenar(abertas) : [vazio("Nenhuma missão em aberto.")]);
+  sincronizar($("missoes-arquivo"), arquivo.length ? ordenar(arquivo) : [vazio("Nada arquivado.")]);
+  $("cont-missoes").textContent = contador || "";
+  if (chegouNova) { somMissao(); marcar("missoes"); avisar("Nova missão recebida."); }
+  marcarMissoesVistas();
+}
+
+function marcarMissoesVistas(){
+  if (!missoesProntas || mestre() || document.hidden || document.body.dataset.aba !== "missoes") return;
+  const lote = {};
+  Object.keys(S.missoes).forEach(mid => {
+    if (!S.lidas[`m_${mid}`]) lote[`m_${mid}`] = true;
+  });
+  if (!Object.keys(lote).length) return;
+  Object.assign(S.lidas, lote);
+  update(R(`lidas/${S.id}`), lote).catch(falha);
+  $("cont-missoes").textContent = "";
+}
+
+function baseDaMissao(m, selos, nova){
+  const card = el("article", "missao" + (nova ? " nova" : ""));
+  const linha = el("div", "selos");
+  if (m.obrigatoria) linha.append(el("span", "etiqueta mestre", "Obrigatória"));
+  selos.forEach(s => linha.append(el("span", "etiqueta", s)));
+  card.append(linha, el("h3", "", m.titulo), el("div", "descricao", m.descricao));
+  return card;
+}
+
+const gravarEstado = (mid, uid, estado) =>
+  set(R(`status/${mid}/${uid}`), { estado, ts: serverTimestamp() }).catch(falha);
+
+function cartaoAgente(mid, m){
+  const estado = estadoDe(m, mid, S.uid);
+  const rel = S.relatorios[mid]?.[S.uid];
+  const card = baseDaMissao(m, [ROTULOS[estado]], S.vistos.has(`m_${mid}`) && !encerrada(estado));
+  card.append(el("div", "frio", "Equipe: " + envolvidos(m)
+    .map(([uid, nome]) => `${nome} (${ROTULOS[estadoDe(m, mid, uid)]})`).join(" · ")));
+  const acoes = el("div", "acoes");
+
+  if (estado === "pendente") {
+    acoes.append(
+      botao("Aceitar Missão", "primario", () => gravarEstado(mid, S.uid, "ativa")),
+      botao("Recusar Missão", "perigo", () => {
+        if (confirm(`Recusar a missão "${m.titulo}"?`)) gravarEstado(mid, S.uid, "recusada");
+      })
+    );
+    card.append(acoes);
+  } else if (estado === "ativa") {
+    if (rel?.devolvido) card.append(el("div", "relatorio",
+      `Relatório devolvido pelo Diretor.${rel.feedback ? "\nMotivo: " + rel.feedback : ""}`));
+    const texto = entrada("textarea", "relatorio", "Relatório de Conclusão", 3000);
+    texto.value = rel?.texto || "";
+    acoes.append(botao("Enviar Relatório", "primario", () => {
+      if (!texto.value.trim()) { avisar("Escreva o relatório."); return; }
+      update(raiz(), {
+        [`relatorios/${mid}/${S.uid}`]: { texto: texto.value.trim(), ts: serverTimestamp() },
+        [`status/${mid}/${S.uid}`]: { estado: "revisao", ts: serverTimestamp() }
+      }).catch(falha);
+    }));
+    card.append(texto, acoes);
+  } else if (rel?.texto) {
+    card.append(el("div", "relatorio", rel.texto));
+  }
+  return card;
+}
+
+function cartaoDiretor(mid, m){
+  const card = baseDaMissao(m, [m.todos ? "Todo o Grupo" : "Agentes específicos"]);
+  envolvidos(m).forEach(([uid, nome]) => {
+    const estado = estadoDe(m, mid, uid);
+    const rel = S.relatorios[mid]?.[uid];
+    const bloco = el("div", "do-agente");
+    bloco.append(el("strong", "", nome), el("span", "frio", ` · ${ROTULOS[estado]}`));
+    if (rel?.texto) bloco.append(el("div", "relatorio", rel.texto));
+    if (estado === "revisao") {
+      const motivo = entrada("input", `fb_${uid}`, "Motivo da recusa (opcional)", 500);
+      const acoes = el("div", "acoes");
+      acoes.append(
+        botao("Aprovar / Comprovar Finalização", "primario", () => gravarEstado(mid, uid, "concluida")),
+        botao("Recusar Relatório", "perigo", () => update(raiz(), {
+          [`relatorios/${mid}/${uid}/devolvido`]: true,
+          [`relatorios/${mid}/${uid}/feedback`]: motivo.value.trim() || null,
+          [`status/${mid}/${uid}`]: { estado: "ativa", ts: serverTimestamp() }
+        }).catch(falha))
+      );
+      bloco.append(motivo, acoes);
+    }
+    card.append(bloco);
+  });
+
+  const excluir = botao("Excluir Missão", "mini perigo", () => {
+    if (!confirm(`Excluir a missão "${m.titulo}" e seus relatórios?`)) return;
+    const lote = { [`status/${mid}`]: null, [`relatorios/${mid}`]: null };
+    if (m.todos) lote[`missoes/grupo/${mid}`] = null;
+    else Object.keys(m.alvos || {}).forEach(u => lote[`missoes/pessoal/${u}/${mid}`] = null);
+    update(raiz(), lote).catch(falha);
+  });
+  excluir.style.marginTop = "10px";
+  card.append(excluir);
+  return card;
+}
+
+/* ================= AÇÕES ================= */
+
+$("form-livre").addEventListener("submit", ev => {
+  ev.preventDefault();
+  rolagemAvulsa("livre-formula", "livre-desc", false);
+});
+
+$("form-rapida").addEventListener("submit", ev => {
+  ev.preventDefault();
+  rolagemAvulsa("rap-formula", "rap-desc", $("rap-oculta").checked);
+});
+
+$("form-pedido").addEventListener("submit", ev => {
+  ev.preventDefault();
+  let formula;
+  try { ({ formula } = interpretar($("ped-formula").value)); }
+  catch (e) { avisar(e.message); return; }
+  if (!S.alvoTodos && !S.alvos.size) { avisar("Selecione ao menos um agente."); return; }
+
+  set(push(R("pedidos")), {
+    formula,
+    motivo: $("ped-motivo").value.trim() || null,
+    mestre: S.nome,
+    todos: S.alvoTodos,
+    alvos: S.alvoTodos ? null : Object.fromEntries(S.alvos),
+    ts: serverTimestamp()
+  }).then(() => avisar("Pedido enviado.")).catch(falha);
+  $("ped-motivo").value = "";
+});
+
+$("form-msg").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const texto = $("msg-texto").value.trim();
+  if (!S.destinatarios.size) { avisar("Selecione ao menos um agente."); return; }
+  if (!texto) { avisar("Escreva a mensagem."); return; }
+
+  // Uma cópia na caixa de cada destinatário
+  const lote = {};
+  S.destinatarios.forEach((nome, uid) => {
+    const id = push(R(`correio/${uid}`)).key;
+    lote[`${uid}/${id}`] = { texto, de: S.nome, para: nome, ts: serverTimestamp(), lida: false };
+  });
+  update(R("correio"), lote).then(() => avisar("Aviso enviado.")).catch(falha);
+
+  // Limpa a seleção para o próximo aviso não ir à pessoa errada
+  $("msg-texto").value = "";
+  S.destinatarios.clear();
+  desenharDestinatarios();
+});
+
+$("form-missao").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const titulo = $("mis-titulo").value.trim();
+  const descricao = $("mis-desc").value.trim();
+  if (!titulo || !descricao) { avisar("Preencha título e descrição."); return; }
+  if (!S.missaoTodos && !S.missaoAlvos.size) { avisar("Selecione ao menos um agente."); return; }
+
+  const mid = push(R("missoes/grupo")).key;
+  const dados = {
+    titulo, descricao,
+    obrigatoria: $("mis-obrig").checked,
+    todos: S.missaoTodos,
+    alvos: S.missaoTodos ? null : Object.fromEntries([...S.missaoAlvos].map(u => [u, S.agentes[u]?.nome || "Agente"])),
+    criadaEm: serverTimestamp()
+  };
+  const lote = {};
+  if (S.missaoTodos) lote[`grupo/${mid}`] = dados;
+  else S.missaoAlvos.forEach(u => lote[`pessoal/${u}/${mid}`] = dados);
+  update(R("missoes"), lote).then(() => avisar("Missão despachada.")).catch(falha);
+
+  $("form-missao").reset();
+  S.missaoAlvos.clear();
+  S.missaoTodos = true;
+  desenharAlvosMissao();
+});
+
+function confirmar(id, pergunta, acao){
+  $(id).addEventListener("click", () => {
+    if (confirm(pergunta)) acao().then(() => avisar("Feito.")).catch(falha);
+  });
+}
+confirmar("btn-limpar-hist", "Apagar TODO o histórico público?", () => remove(R("historico")));
+confirmar("btn-cancelar-todos", "Cancelar todos os pedidos pendentes?", () => remove(R("pedidos")));
+confirmar("btn-limpar-ocultas", "Apagar todas as rolagens ocultas?", () => remove(R("ocultas")));
+confirmar("btn-limpar-msgs", "Apagar todos os avisos confidenciais?", () => remove(R("correio")));
+confirmar("btn-limpar-conversas", "Apagar o chat geral e TODAS as conversas privadas?",
+  () => update(raiz(), { chat: null, conversas: null }));
+confirmar("btn-limpar-missoes", "Apagar TODAS as missões e relatórios?",
+  () => update(raiz(), { missoes: null, status: null, relatorios: null }));
+</script>
+</body>
+</html>
